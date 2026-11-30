@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <arena.h>
 #include <tracy/TracyC.h>
@@ -81,6 +82,17 @@ void *arena_alloc(Arena *a, size_t size, size_t alignment)
 	}
 
 	TracyCZoneEnd(ctx);
+	return data;
+}
+
+void *arena_alloc_zeroed(Arena *a, size_t size, size_t alignment)
+{
+	void *data = arena_alloc(a, size, alignment);
+	if (data == NULL)
+	{
+		return NULL;
+	}
+	memset(data, 0, size);
 	return data;
 }
 

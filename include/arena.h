@@ -10,6 +10,7 @@ typedef struct Arena_t Arena;
 
 Arena *arena_new(size_t capacity);
 void *arena_alloc(Arena *a, size_t size, size_t alignment);
+void *arena_alloc_zeroed(Arena *a, size_t size, size_t alignment);
 void arena_reset(Arena *a);
 void arena_free(Arena *a);
 
