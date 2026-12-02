@@ -14,8 +14,8 @@ static size_t get_formatted_string_length(StringSlice fmt, va_list v);
 String string_new(size_t capacity, Arena *a)
 {
 	TracyCZone(ctx, true);
-	char *data = arena_alloc(a, sizeof( char ) * (capacity + 1), 1);
-	data[capacity] = '\0';
+	char *data = arena_alloc_zeroed(a, sizeof( char ) * (capacity + 1), 1);
+	if (data == NULL) { TracyCZoneEnd(ctx); return (String) { .data = NULL, .length = 0, .capacity = 0 }; }
 	TracyCZoneEnd(ctx);
 	return ( String ) {
 		.capacity = capacity,
@@ -29,16 +29,16 @@ String string_new_from_slice(StringSlice slice, Arena *a)
 	TracyCZone(ctx, true);
 	size_t capacity = sizeof(char) * slice.length;
 	String string = {
-		.data = arena_alloc(a, capacity + 1, 1),
+		.data = arena_alloc_zeroed(a, capacity + 1, 1),
 		.capacity = capacity / sizeof(char),
 		.length = slice.length,
 	};
+	if (string.data == NULL) { TracyCZoneEnd(ctx); return (String) { .data = NULL, .length = 0, .capacity = 0 }; }
 
 	for (size_t current_char = 0; current_char < string.length; current_char++)
 	{
 		string.data[current_char] = slice.data[current_char];
 	}
-	string.data[capacity] = '\0';
 
 	TracyCZoneEnd(ctx);
 	return string;
@@ -47,10 +47,7 @@ String string_new_from_slice(StringSlice slice, Arena *a)
 String string_from_cstring(char *cstring, Arena *a)
 {
 	TracyCZone(ctx, true);
-	if (cstring == NULL)
-	{
-		return (String) { .data = NULL, .length = 0, .capacity = 0 };
-	}
+	if (cstring == NULL) { TracyCZoneEnd(ctx); return (String) { .data = NULL, .length = 0, .capacity = 0 }; }
 
 	const size_t max_c_string_length = 0;
 	size_t length = 0;
@@ -157,12 +154,12 @@ String string_format_v(StringSlice format_string, Arena *a, va_list args)
 char *string_slice_to_cstring(StringSlice slice, Arena *a)
 {
 	TracyCZone(ctx, true);
-	char *cstring = arena_alloc(a, sizeof(char) * (slice.length + 1), 1);
+	char *cstring = arena_alloc_zeroed(a, sizeof(char) * (slice.length + 1), 1);
+	if (cstring == NULL) { TracyCZoneEnd(ctx); return NULL; }
 	for (size_t current_char = 0; current_char < slice.length; current_char++)
 	{
 		cstring[current_char] = slice.data[current_char];
 	}
-	cstring[slice.length] = '\0';
 	TracyCZoneEnd(ctx);
 	return cstring;
 }
@@ -215,6 +212,7 @@ int string_push_slice(String *str, StringSlice slice)
 	size_t new_length = STRING_LENGTH((*str)) + STRING_LENGTH(slice);
 	if (new_length > str->capacity)
 	{
+		TracyCZoneEnd(ctx);
 		return -1;
 	}
 
@@ -223,6 +221,7 @@ int string_push_slice(String *str, StringSlice slice)
 		char current_char = slice.data[current_char_idx];
 		if (string_push(str, current_char) != 0)
 		{
+			TracyCZoneEnd(ctx);
 			return -1;
 		}
 	}
