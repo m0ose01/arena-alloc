@@ -133,6 +133,11 @@ int main(void)
 	}
 
 	HashTable *table = hashtable_new(32, string_arena);
+	if (table == NULL)
+	{
+		fprintf(stderr, "Error: could not allocate hash table.\n");
+		return -1;
+	}
 
 	if (hashtable_update(table, SLICE_FROM_STATIC_STRING("cats"), 3) != 0)
 	{
