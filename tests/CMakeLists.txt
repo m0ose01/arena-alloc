@@ -1,0 +1,30 @@
+FetchContent_Declare(
+	unity
+	GIT_REPOSITORY "https://github.com/ThrowTheSwitch/Unity.git"
+	GIT_TAG "b6763fbd9cedfacaa89e2ad9fd00d615a234e355"
+	SYSTEM
+)
+
+FetchContent_MakeAvailable(unity)
+
+target_compile_definitions(unity PUBLIC UNITY_USE_COMMAND_LINE_ARGS)
+
+add_executable(run_arena_tests arena_tests.c)
+target_link_libraries(run_arena_tests arena unity strict_warnings)
+
+function (add_unity_test test_name)
+	add_test(NAME ${test_name} COMMAND run_arena_tests -n ${test_name})
+endfunction()
+
+add_unity_test(test_new_arena)
+add_unity_test(test_first_arena_alloc)
+add_unity_test(test_arena_overflow)
+add_unity_test(test_arena_null_after_overflow)
+add_unity_test(test_arena_multiple_overflow)
+add_unity_test(test_arena_alloc_after_reset)
+add_unity_test(test_arena_alloc_with_overflow_after_reset)
+add_unity_test(test_arena_alloc_with_multiple_overflow_after_reset)
+add_unity_test(test_arena_alloc_with_reuse_after_reset)
+add_unity_test(test_arena_alloc_with_reuse_after_overflow_and_reset)
+add_unity_test(test_arena_alloc_with_reuse_then_overflow_after_overflow_and_reset)
+

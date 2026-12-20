@@ -19,22 +19,31 @@ if(${ASAN})
 	endif()
 endif()
 
+add_library(strict_warnings INTERFACE)
+if(${CMAKE_C_COMPILER_ID} MATCHES "Clang" OR ${CMAKE_C_COMPILER_ID} MATCHES "GNU")
+	target_compile_options(strict_warnings INTERFACE
+		"-Wall" "-Werror" "-Wpedantic"
+	)
+elseif(${CMAKE_C_COMPILER_ID} MATCHES "MSVC")
+	target_compile_options(strict_warnings INTERFACE
+		"/Wall" "/WX"
+	)
+endif()
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
+include(CTest)
+if (BUILD_TESTING)
+	add_subdirectory(tests)
+endif()
+
 add_library(arena STATIC src/arena.c src/arena_string.c src/arena_hashtable.c)
 target_include_directories(arena PUBLIC "include")
-target_link_libraries(arena PRIVATE Tracy::TracyClient)
+target_link_libraries(arena PRIVATE Tracy::TracyClient strict_warnings)
 
 add_executable(arena_test EXCLUDE_FROM_ALL src/main.c)
-target_link_libraries(arena_test PRIVATE arena)
+target_link_libraries(arena_test PRIVATE arena strict_warnings)
 
 get_property(target_names DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY BUILDSYSTEM_TARGETS)
 
-foreach(current_target IN LISTS target_names)
-	if(MSVC)
-		target_compile_options(${current_target} PRIVATE /W3 /WX)
-	else()
-		target_compile_options(${current_target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-	endif()
-endforeach()
