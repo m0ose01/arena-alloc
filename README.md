@@ -1,5 +1,7 @@
 # Arena Allocator
 
+[![Tests](https://github.com/m0ose01/arena-alloc/actions/workflows/test.yml/badge.svg)](https://github.com/m0ose01/arena-alloc/actions/workflows/test.yml)
+
 A dead-simple arena allocator written in C99.
 
 This library provides four functions:
