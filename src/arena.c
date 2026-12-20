@@ -36,6 +36,7 @@ Arena *arena_new(size_t capacity)
 		return NULL;
 	}
 	arena->regions[0] = region_new(capacity);
+	arena->allocated_regions++;
 	TracyCZoneEnd(ctx);
 	return arena;
 }
@@ -59,8 +60,7 @@ void *arena_alloc(Arena *a, size_t size, size_t alignment)
 
 	void *data = region_alloc(current_region, size, alignment);
 
-	// Attempt to realloc once
-	if (data == NULL)
+	while (data == NULL)
 	{
 		if (a->current_region_index + 1 >= MAX_REGIONS)
 		{
@@ -72,8 +72,11 @@ void *arena_alloc(Arena *a, size_t size, size_t alignment)
 		size_t allocation_size = size + padding;
 		size_t new_capacity = current_region->capacity > allocation_size ? current_region->capacity : allocation_size;
 
-		if (++a->current_region_index > a->allocated_regions++)
+		a->current_region_index++;
+
+		if (a->current_region_index >= a->allocated_regions)
 		{
+			a->allocated_regions++;
 			a->regions[a->current_region_index] = region_new(new_capacity);
 		}
 		current_region = &(a->regions[a->current_region_index]);
@@ -111,7 +114,7 @@ void arena_reset(Arena *a)
 void arena_free(Arena *a)
 {
 	TracyCZone(ctx, 1);
-	for (int current_region_idx = 0; current_region_idx < a->current_region_index + 1; current_region_idx++)
+	for (int current_region_idx = 0; current_region_idx < a->allocated_regions; current_region_idx++)
 	{
 		Region *current_region = &(a->regions[current_region_idx]);
 
