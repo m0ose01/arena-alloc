@@ -68,8 +68,8 @@ void *arena_alloc(Arena *a, size_t size, size_t alignment)
 			return NULL;
 		}
 
-		size_t padding = calculate_padding((uint8_t *)current_region->ptr + current_region->size, alignment);
-		size_t allocation_size = size + padding;
+		size_t max_padding = alignment - 1;
+		size_t allocation_size = size + max_padding;
 		size_t new_capacity = current_region->capacity > allocation_size ? current_region->capacity : allocation_size;
 
 		a->current_region_index++;
