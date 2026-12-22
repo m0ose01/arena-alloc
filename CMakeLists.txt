@@ -19,13 +19,13 @@ if(${ASAN})
 	endif()
 endif()
 
-add_library(strict_warnings INTERFACE)
+add_library(arena_strict_warnings INTERFACE)
 if(${CMAKE_C_COMPILER_ID} MATCHES "Clang" OR ${CMAKE_C_COMPILER_ID} MATCHES "GNU")
-	target_compile_options(strict_warnings INTERFACE
+	target_compile_options(arena_strict_warnings INTERFACE
 		"-Wall" "-Werror" "-Wpedantic"
 	)
 elseif(${CMAKE_C_COMPILER_ID} MATCHES "MSVC")
-	target_compile_options(strict_warnings INTERFACE
+	target_compile_options(arena_strict_warnings INTERFACE
 		"/Wall" "/WX"
 	)
 endif()
@@ -40,10 +40,10 @@ endif()
 
 add_library(arena STATIC src/arena.c src/arena_string.c src/arena_hashtable.c)
 target_include_directories(arena PUBLIC "include")
-target_link_libraries(arena PRIVATE Tracy::TracyClient strict_warnings)
+target_link_libraries(arena PRIVATE Tracy::TracyClient arena_strict_warnings)
 
 add_executable(arena_test EXCLUDE_FROM_ALL src/main.c)
-target_link_libraries(arena_test PRIVATE arena strict_warnings)
+target_link_libraries(arena_test PRIVATE arena arena_strict_warnings)
 
 get_property(target_names DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY BUILDSYSTEM_TARGETS)
 

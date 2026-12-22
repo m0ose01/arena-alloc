@@ -10,7 +10,7 @@ FetchContent_MakeAvailable(unity)
 target_compile_definitions(unity PUBLIC UNITY_USE_COMMAND_LINE_ARGS)
 
 add_executable(run_arena_tests arena_tests.c)
-target_link_libraries(run_arena_tests arena unity strict_warnings)
+target_link_libraries(run_arena_tests arena unity arena_strict_warnings)
 
 function (add_unity_test test_name)
 	add_test(NAME ${test_name} COMMAND run_arena_tests -n ${test_name})
